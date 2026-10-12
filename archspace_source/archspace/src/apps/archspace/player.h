@@ -1289,6 +1289,7 @@ inline void CPlayer::clear_lost_planet()
      delete mFirstLostPlanet;
      mFirstLostPlanet = aLostPlanet;
     }
+    mLastLostPlanet = NULL;  // was left pointing at a freed node
 }
 
 inline bool CPlayer::is_protected()
@@ -1308,25 +1309,26 @@ inline bool CPlayer::is_protected()
     }
     else
     {
-        LostPlanet *aPrevLostPlanet = NULL;
-        for (aLostPlanet = mFirstLostPlanet; aLostPlanet != NULL; aLostPlanet = aLostPlanet->next)
+        // Drop entries older than the protection window. The original loop freed
+        // a node and then kept using it (aPrevLostPlanet = freed node, and the
+        // loop step read freed->next), never NULLed the new tail's next, and left
+        // mLastLostPlanet dangling: heap corruption that crashed the engine with
+        // a general protection fault here. Same expiry rule, safe unlinking.
+        LostPlanet *aPrevLostPlanet = NULL, *aNextLostPlanet;
+        for (aLostPlanet = mFirstLostPlanet; aLostPlanet != NULL; aLostPlanet = aNextLostPlanet)
         {
+          aNextLostPlanet = aLostPlanet->next;
           if (time(0) - aLostPlanet->time >= 60*60*12)
           {
-              if (aPrevLostPlanet != NULL && aLostPlanet->next != NULL)
-              {
-                  aPrevLostPlanet->next = aLostPlanet->next;
-              }
-              else if (aPrevLostPlanet != NULL)
-              {
-                  mLastLostPlanet = aPrevLostPlanet;
-              }
+              if (aPrevLostPlanet != NULL)
+                  aPrevLostPlanet->next = aNextLostPlanet;
               else
-              {
-                  mFirstLostPlanet = aLostPlanet->next;
-              }
+                  mFirstLostPlanet = aNextLostPlanet;
+              if (mLastLostPlanet == aLostPlanet)
+                  mLastLostPlanet = aPrevLostPlanet;
               mLostPlanets--;
               delete aLostPlanet;
+              continue;
           }
           aPrevLostPlanet = aLostPlanet;
         }
