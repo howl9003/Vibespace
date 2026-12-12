@@ -6963,11 +6963,19 @@ CBattleRecord::save()
 	if (!fp)
 	{
 		SLOG("ERROR : Battle log file(%s) open failed.", (char *)mRecordFile);
+		mBuf.free();
 		return;
 	}
 
 	fputs( (char *)mBuf, fp );
 	fclose(fp);
+
+	// The battle log now lives in mRecordFile (served to the replay viewer
+	// from disk) and nothing reads mBuf again, but every record stays in
+	// BATTLE_RECORD_TABLE for the life of the server. Keeping the 100-500 KB
+	// replay text per battle leaked ~0.5 GB/day on a busy server until the
+	// kernel OOM-killed the engine. free() returns it to the string pool.
+	mBuf.free();
 
 	type(QUERY_INSERT);
 	STORE_CENTER->store(*this);
