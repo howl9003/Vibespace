@@ -87,7 +87,7 @@ When in doubt: the engine binary is sacred; everything around it is fair game.
 │   ├── theme.php                   #   original-look styling for the auth pages
 │   └── schema.sql                  #   accounts + sessions tables
 │
-└── .github/workflows/deploy.yml    # Deploy on push to `production` (needs a self-hosted runner; none registered)
+└── .github/workflows/              # GitHub-hosted build and replay checks; no deploy workflow
 ```
 
 ---
@@ -295,10 +295,10 @@ commands and admin tasks are all in [`docker/deploy-nuc.md`](docker/deploy-nuc.m
 In short: send howl your SSH **public** key and your Access email, then after
 pushing run the edition's `deploy.sh` on the NUC over SSH.
 
-There is currently **no auto-deploy**. `.github/workflows/deploy.yml` still runs
-on a push to `production`, but it needs a self-hosted runner, and none is
-registered (the old one lived on AWS). Registering one on the NUC re-enables it;
-see the guide.
+There is **no auto-deploy and no self-hosted runner**. The former self-hosted
+deploy workflow was removed on 2026-12-25; deploys are manual over SSH as
+described above. Do not re-add a persistent privileged runner to this public
+repository.
 
 ### What `deploy.sh` does
 

@@ -73,7 +73,11 @@ docker compose -f docker/docker-compose.yml down         # stop (keeps volumes)
 State persists in named volumes (`db_data`, `game_state`, `logs`). Back up
 **both** `db_data` and `game_state` (the latter holds news/battles/messages).
 
-## 4b. Automatic updates (GitHub Actions, self-hosted runner)
+## 4b. Automatic updates (removed 2026-12-25)
+
+> **Removed:** `.github/workflows/deploy.yml` and the self-hosted runner
+> deployment described in this historical section were deleted on 2026-12-25.
+> Do not recreate a persistent privileged runner for the public repository.
 
 After the first manual bootstrap you don't SSH in for updates. A workflow
 (`.github/workflows/deploy.yml`) runs on every push to the dedicated

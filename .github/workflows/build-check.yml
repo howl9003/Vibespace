@@ -1,20 +1,14 @@
 name: Build check (no deploy)
 
-# Compile the engine image on the self-hosted EC2 runner WITHOUT touching the
-# running game. This is the safety gate for C++ engine changes (which the deploy
-# would otherwise build straight onto production): a green run here proves the
-# engine compiles on the real target before we flip `production`.
-#
-# Safety: the build runs in an isolated, detached git worktree at the pushed
-# commit and tags a throwaway image (archspace:buildcheck-<sha>) via a direct
-# `docker build` -- so it never disturbs the production checkout, never
-# overwrites the archspace:latest image the live container would restart from,
-# and never runs `compose up`. The throwaway image and worktree are removed at
-# the end.
+# Compile the engine image on a GitHub-hosted runner. No self-hosted runner,
+# production checkout, host Docker daemon or deploy credentials are involved.
 on:
   push:
     branches: [ "main" ]
   workflow_dispatch: {}
+
+permissions:
+  contents: read
 
 concurrency:
   group: build-check-${{ github.ref }}
@@ -22,32 +16,19 @@ concurrency:
 
 jobs:
   build:
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
-      - name: Compile engine image from the pushed commit (isolated)
+      - name: Check out the pushed commit
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Compile engine image
         run: |
           set -e
-          cd "${EC2_REPO_DIR:-$HOME/archspace}"
-          git fetch --prune origin "${{ github.ref_name }}"
-
-          SHA="${{ github.sha }}"
-          TAG="archspace:buildcheck-${SHA}"
-          WORK="$(mktemp -d)"
-          cleanup() {
-            git worktree remove --force "$WORK" 2>/dev/null || true
-            rm -rf "$WORK" 2>/dev/null || true
-            $DOCKER image rm "$TAG" 2>/dev/null || true
-          }
-
-          DOCKER="docker"
-          if ! $DOCKER info >/dev/null 2>&1; then DOCKER="sudo docker"; fi
-
-          trap cleanup EXIT
-          git worktree add --detach "$WORK" "$SHA"
-
-          # Build context == repo root (matches compose `context: ..`); the
-          # Dockerfile compiles libs + the C++ game server and asserts the binary
-          # exists, so a compile/link failure fails this step.
-          echo "==> build-check: compiling $SHA as $TAG"
-          $DOCKER build -f "$WORK/docker/Dockerfile" -t "$TAG" "$WORK"
+          TAG="archspace:buildcheck-${GITHUB_SHA}"
+          echo "==> build-check: compiling ${GITHUB_SHA} as ${TAG}"
+          docker build -f docker/Dockerfile -t "$TAG" .
+          docker image rm "$TAG"
           echo "==> build-check: OK (engine compiled cleanly)"

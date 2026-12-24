@@ -77,8 +77,8 @@ trees aren't byte-identical — reconcile by cherry-pick, not a blind fast-forwa
   Since 2026-09-29 `main` and `production` are identical again, so ship by
   fast-forwarding both to your reviewed feature tip.
 - **Deploys are manual over SSH to the NUC** (full guide:
-  **`docker/deploy-nuc.md`**). There is **no GitHub runner**: `deploy.yml` only
-  queues a job until one is registered. After pushing, run the edition's
+  **`docker/deploy-nuc.md`**). There is **no GitHub deploy workflow or
+  self-hosted runner**; CI uses GitHub-hosted runners only. After pushing, run the edition's
   `deploy.sh` from its own checkout:
   `ssh archspace-nuc 'cd ~/archspace && bash docker/deploy/deploy.sh'` (faithful,
   syncs to `production`) or `... 'cd ~/archspace-new && ...'` (restoration,

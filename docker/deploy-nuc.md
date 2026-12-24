@@ -25,10 +25,10 @@ volumes or images. Three more keys go easy on the disk (see *Box notes*):
 All three are applied at container start, so a restart applies a change. No
 rebuild is needed; `TURN_OFFSET` needs an engine built from 2026-09-30 or later.
 
-**There is no auto-deploy right now.** `.github/workflows/deploy.yml` needs a
-self-hosted runner, and the old one died with the AWS account. Pushing to
-`production` only queues a job that never runs. Deploys are manual over SSH
-(below) until a runner is registered on the NUC (see *Admin*).
+**There is no auto-deploy workflow or self-hosted runner.** The former
+self-hosted deploy workflow was removed on 2026-12-25. Deploys are manual over
+SSH (below). Do not register a persistent privileged runner on the NUC for this
+public repository.
 
 ---
 
@@ -127,11 +127,9 @@ and load https://archspace.cc / https://new.archspace.cc in a browser.
 **Remove a contributor**: delete their line from `authorized_keys` and their
 email from the Access policy.
 
-**Re-enable auto-deploy (optional)**: in GitHub, **Settings → Actions → Runners
-→ New self-hosted runner** (Linux x64), then run the shown `config.sh` and
-`sudo ./svc.sh install howl && sudo ./svc.sh start` on the NUC as `howl`. The
-workflow runs `deploy.sh` in `$HOME/archspace`, which matches the NUC layout.
-Give it a distinct label (e.g. `nuc`).
+**Do not re-enable a persistent self-hosted runner** on the NUC. The former
+runner based auto-deploy workflow was removed on 2026-12-25. Keep deploys
+manual over SSH and keep CI on GitHub-hosted runners.
 
 **Box notes**
 - **The M.2 drive (a second-hand Intel 660p 1 TB) is unreliable. Replace it.**
