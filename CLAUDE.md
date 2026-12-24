@@ -74,11 +74,12 @@ trees aren't byte-identical — reconcile by cherry-pick, not a blind fast-forwa
   `claude/<handle>-<topic>` (e.g. `claude/howe-expeditions`). **Do not share a
   feature branch** between collaborators.
 - `main` = mainline; `production` = **deploy branch** for the faithful edition.
-  Since 2026-09-29 `main` and `production` are identical again, so ship by
-  fast-forwarding both to your reviewed feature tip.
+  `main` is protected: land changes through a pull request and let the required
+  `build` and `parser` checks pass before merging. Then fast-forward
+  `production` to the merged `main` commit. Never force-push either branch.
 - **Deploys are manual over SSH to the NUC** (full guide:
   **`docker/deploy-nuc.md`**). There is **no GitHub deploy workflow or
-  self-hosted runner**; CI uses GitHub-hosted runners only. After pushing, run the edition's
+  self-hosted runner**; CI uses GitHub-hosted runners only. After merging, run the edition's
   `deploy.sh` from its own checkout:
   `ssh archspace-nuc 'cd ~/archspace && bash docker/deploy/deploy.sh'` (faithful,
   syncs to `production`) or `... 'cd ~/archspace-new && ...'` (restoration,
