@@ -61,8 +61,8 @@ only.
 **Never merge the restoration into `main`/`production` (a real incident).** It was
 once merged into `main` and shipped to `production`, which **took prod down** — the
 faithful engine can't read the migrated 4-skill / wide-class DB and crashes on
-load. `production` was reverted to the pre-cvs-merge snapshot (`4446f6b0`) and the
-restoration was reverted out of `main` (`1a1fd5e4`, `dad0189e`), so both are
+load. `production` was reverted to the pre-cvs-merge snapshot (`ba279d38`) and the
+restoration was reverted out of `main` (`6cf95cb9`, `715d4070`), so both are
 faithful again. The restoration is a **separate edition on its own branch** —
 develop it on `claude/peng-cvs-merge` and deploy it **manually** to new.archspace.cc;
 do not integrate it into `main`. (`production` still carries incident-recovery

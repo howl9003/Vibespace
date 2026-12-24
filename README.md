@@ -254,8 +254,8 @@ These are deliberate gameplay divergences, so the "strictly faithful" rule does
 into `main` and then shipped to `production`, which **took prod down** — the
 faithful engine can't read the migrated DB (4-skill admiral table, widened ship
 classes) and crashes on load. `production` was **reverted to the pre-cvs-merge
-snapshot** (forward commit `4446f6b0` — no force-push), and the restoration was
-**reverted out of `main`** (`1a1fd5e4`, `dad0189e`), so both are faithful again.
+snapshot** (forward commit `ba279d38` — no force-push), and the restoration was
+**reverted out of `main`** (`6cf95cb9`, `715d4070`), so both are faithful again.
 The restoration is a separate edition on its own branch; keep it there. (One
 residue: `production` still carries incident-recovery DB-reversal hotfixes in
 `entrypoint.sh` that `main` lacks, so the two faithful trees aren't byte-identical.)
