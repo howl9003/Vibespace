@@ -77,10 +77,10 @@ Treat access as root on the box.
 
 ## 3. Deploy
 
-Push your change as usual (see `CLAUDE.md`: feature branch, then fast-forward
-`main` + `production` for the faithful edition, or push `claude/peng-cvs-merge`
-for the restoration edition). Then run the edition's deploy script **on the
-NUC**:
+Push your change as usual (see `CLAUDE.md`: open a pull request to `main`, let
+the required `build` and `parser` checks pass, merge, then fast-forward
+`production` for the faithful edition; push `claude/peng-cvs-merge` for the
+restoration edition). Then run the edition's deploy script **on the NUC**:
 
 ```sh
 # faithful edition (archspace.cc) - syncs ~/archspace to origin/production

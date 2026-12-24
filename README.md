@@ -273,8 +273,9 @@ residue: `production` still carries incident-recovery DB-reversal hotfixes in
 | `claude/peng-cvs-merge` | the **restoration** edition — what `~/archspace-new` on the NUC runs; **not** merged into `main` |
 | other feature branches (`claude/*`) | active development; do **not** deploy |
 
-Ship **faithful** fixes through `main` → `production` (the two are identical
-again since 2026-09-29, so fast-forward both); ship **restoration** work to
+Ship **faithful** fixes through `main` → `production`: open a pull request to
+`main`, let the required `build` and `parser` checks pass, merge it, then
+fast-forward `production` to that commit. Ship **restoration** work to
 `claude/peng-cvs-merge`. **Never merge the restoration into `main`/`production`**
 — that re-triggers the prod incident described in [Two editions](#two-editions).
 
