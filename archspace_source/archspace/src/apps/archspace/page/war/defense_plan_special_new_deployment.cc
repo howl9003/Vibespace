@@ -106,16 +106,16 @@ CPageDefensePlanSpecialNewDeployment::handler(CPlayer *aPlayer)
 	}
 
 	QUERY("RACE_CONDITION", RaceConditionString);
-	ITEM("RACE_CONDITION", RaceConditionString);
+	ITEM("RACE_CONDITION", (char *)escape_html(RaceConditionString));
 
 	QUERY("POWER_MIN", PowerMinString);
-	ITEM("POWER_MIN", PowerMinString);
+	ITEM("POWER_MIN", (char *)escape_html(PowerMinString));
 
 	QUERY("POWER_MAX", PowerMaxString);
-	ITEM("POWER_MAX", PowerMaxString);
+	ITEM("POWER_MAX", (char *)escape_html(PowerMaxString));
 
 	QUERY("ATTACK_TYPE_CONDITION", AttackTypeConditionString);
-	ITEM("ATTACK_TYPE_CONDITION", AttackTypeConditionString);
+	ITEM("ATTACK_TYPE_CONDITION", (char *)escape_html(AttackTypeConditionString));
 
 	bool
 		IsThereCapital = false;
@@ -280,7 +280,7 @@ CPageDefensePlanSpecialNewDeployment::handler(CPlayer *aPlayer)
 	ITEM("RESULT", (char *)Result);
 	ITEM("JS_FLEET_INFO", (char *)JSFleetInfo);
 
-	ITEM("PLAN_NAME", PlanNameString);
+	ITEM("PLAN_NAME", (char *)escape_html(PlanNameString));
 	ITEM("FLEET_NUMBER", FleetIDList.length());
 
 //	system_log( "end page handler %s", get_name() );

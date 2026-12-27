@@ -38,9 +38,8 @@ CArchspacePageStation::registration()
 	insert_sorted(new CPageRetire());
 	insert_sorted(new CPageRetireResult());
 
-	// bot
-	insert_sorted(new CBotPagePlayerPower());
-	insert_sorted(new CBotPageDeletePlayer());	
+	// The /archspace/a0s/ pages are not registered: they have no access check and
+	// one deletes any player by id.
 	// game
 	insert_sorted(new CPageMenu());
 	insert_sorted(new CPageMain());

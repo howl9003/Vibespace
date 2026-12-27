@@ -39,9 +39,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $row    = $result->fetch_assoc();
         $stmt->close();
 
-        // Constant-time-ish check: always call auth_verify to avoid timing oracle.
-        $hashToCheck = $row['password_hash'] ?? '$argon2id$v=19$m=65536,t=4,p=1$x$x';
-        if ($row !== null && auth_verify($password, $hashToCheck)) {
+        // Always do the slow hash check, against a throwaway hash when there is
+        // no such account, so response time does not reveal which emails exist.
+        $hashToCheck = $row['password_hash'] ?? '$argon2id$v=19$m=65536,t=4,p=1$MEZ1NklKbldEWXVkTXQ5SQ$g7TLm651RAaAw8l+Ls1rxsWjiuoPzVBtO1w0wTa17UQ';
+        $passwordOk  = auth_verify($password, $hashToCheck);
+        if ($row !== null && $passwordOk) {
             $remember = !empty($_POST['remember']);
             create_session((int)$row['id'], $remember);
             header('Location: ' . game_entry_url((int)$row['id']), true, 303);

@@ -64,7 +64,7 @@ CPageEmpireBountyConfirm::handler(CPlayer *aPlayer)
 		return output("empire/bounty_result.html");;
 	}
 	
-	ITEM("TARGET_PLAYER", TargetPlayerStr);
+	ITEM("TARGET_PLAYER", PlayerId);
 
 	ITEM("RESULT_MESSAGE", 
 			GETTEXT("Are you sure you want to accept the bounty?<br>If you fail the empire will be displeased with you."));

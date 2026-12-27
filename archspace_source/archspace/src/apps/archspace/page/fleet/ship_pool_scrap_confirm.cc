@@ -111,8 +111,8 @@ CPageShipPoolScrapConfirm::handler(CPlayer *aPlayer)
 
 	ITEM("CONFIRM_MESSAGE", (char *)Message);
 
-	ITEM("DESIGN_ID", DesignIDString);
-	ITEM("SCRAP_NUMBER", ScrapNumberString);
+	ITEM("DESIGN_ID", DesignID);
+	ITEM("SCRAP_NUMBER", ScrapNumber);
 
 //	system_log( "end page handler %s", get_name() );
 

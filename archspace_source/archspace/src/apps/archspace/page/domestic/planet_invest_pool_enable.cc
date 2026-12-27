@@ -42,6 +42,6 @@ CPagePlanetInvestPoolEnable::handler(CPlayer *aPlayer)
 		ITEM("RESULT", GETTEXT("You have disabled planet invest pool for this planet"));
 	}
 	//	system_log("end page handler %s", get_name());
-	ITEM("PLANET_ID", PlanetIDString);
+	ITEM("PLANET_ID", (char *)escape_html(PlanetIDString));
 	return output("domestic/planet_invest_pool_enable.html");
 }
