@@ -9,7 +9,7 @@ CPageBattleReport2::handler(CPlayer *aPlayer)
 	QUERY( "LOG_ID", logIDstring );
 	if( logIDstring ) {
 		//여기에 로그 ID검사하는 루틴.
-		ITEM( "LOG_ID", logIDstring );
+		ITEM( "LOG_ID", (char *)escape_html(logIDstring) );
 	}
 
 //	system_log("end page handler %s", get_name());

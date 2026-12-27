@@ -22,8 +22,13 @@ cp -f "$SRC/etc/archspace.config" /etc/archspace/
 # Same-origin assets: drop the dead external image server so templates emit
 # /image/... (served locally by nginx from the unpacked www tier).
 sed -i 's#^ImageServerURL =.*#ImageServerURL =#' /etc/archspace/archspace.config
-# DB password from env (default comconq1 already in the file)
+# Database account from the entrypoint (random per host; the value in the
+# repository's copy of the file is a placeholder)
+[ -n "$DB_USER" ] && sed -i "s/^User = .*/User = ${DB_USER}/" /etc/archspace/archspace.config || true
 [ -n "$DB_PASS" ] && sed -i "s/^Password = .*/Password = ${DB_PASS}/" /etc/archspace/archspace.config || true
+# The engine runs unprivileged and cannot write its pid file under /etc. Set here
+# too, so new scripts also work with an image built before that change.
+sed -i 's#^PIDLogfile = .*#PIDLogfile = /var/archspace/archspace.pid#' /etc/archspace/archspace.config
 # Turn length from env (seconds), e.g. SECOND_PER_TURN=120 in
 # docker/deploy/.deploy.env. Unset/empty/non-numeric = keep the file's value.
 case "${SECOND_PER_TURN:-}" in

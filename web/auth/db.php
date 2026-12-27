@@ -6,8 +6,8 @@
  * credentials live in version-controlled source files:
  *
  *   DB_HOST  (default: 127.0.0.1)
- *   DB_USER  (default: root)
- *   DB_PASS  (default: comconq1)
+ *   DB_USER  (default: archspace)
+ *   DB_PASS  (no default; the entrypoint generates it)
  *   DB_NAME  (default: Archspace)
  *
  * Usage:
@@ -31,8 +31,8 @@ function db(): mysqli
     }
 
     $host = (string)(getenv('DB_HOST') ?: '127.0.0.1');
-    $user = (string)(getenv('DB_USER') ?: 'root');
-    $pass = (string)(getenv('DB_PASS') ?: 'comconq1');
+    $user = (string)(getenv('DB_USER') ?: 'archspace');
+    $pass = (string)(getenv('DB_PASS') ?: '');
     $name = (string)(getenv('DB_NAME') ?: 'Archspace');
 
     mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);

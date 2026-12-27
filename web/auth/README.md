@@ -43,8 +43,8 @@ absent.
 | Variable  | Default     | Purpose               |
 |-----------|-------------|-----------------------|
 | `DB_HOST` | `127.0.0.1` | MariaDB host          |
-| `DB_USER` | `root`      | MariaDB username      |
-| `DB_PASS` | `comconq1`  | MariaDB password      |
+| `DB_USER` | `archspace` | limited to the game database |
+| `DB_PASS` | generated | set by the entrypoint; random per host, stored in the database volume |
 | `DB_NAME` | `Archspace`  | MariaDB database name |
 
 ### Mail

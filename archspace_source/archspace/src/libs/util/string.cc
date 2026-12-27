@@ -1,3 +1,4 @@
+#include <ctype.h>
 #include "common.h"
 #include "util.h"
 #include <cstdarg>
@@ -719,12 +720,22 @@ CString::resize()
 	if (mSize >= mMaxSize) mSize = mMaxSize-1;
 }
 
+// Cut the string to at most aMax characters.
+void
+CString::limit_length(size_t aMax)
+{
+	if (!mData || mSize <= aMax) return;
+	mSize = aMax;
+	mData[mSize] = 0;
+}
+
 void
 CString::add_slashes()
 {
 	if (!length()) return;
 
 	static char Buffer[1024*512];
+	limit_length((sizeof(Buffer) - 1) / 2);
 
 	int
 		Index = 0;
@@ -757,6 +768,7 @@ CString::mark_forward_slashes()
 	if (!length()) return;
 
 	static char Buffer[1024*512];
+	limit_length((sizeof(Buffer) - 1) / 2);
 
 	int
 		Index = 0;
@@ -783,6 +795,7 @@ CString::strip_slashes()
 	if (!length()) return;
 
 	static char Buffer[1024*512];
+	limit_length((sizeof(Buffer) - 1) / 1);
 
 	int
 		Index = 0;
@@ -811,6 +824,7 @@ CString::strip_all_slashes()
 	if (!length()) return;
 
 	static char Buffer[1024*512];
+	limit_length((sizeof(Buffer) - 1) / 1);
 
 	int
 		Index = 0;
@@ -847,6 +861,7 @@ CString::asciiunprintablechars()
 {
 	if (!length()) return;
 	static char Buffer[1024*512];
+	limit_length((sizeof(Buffer) - 1) / 1);
 	int Index = 0;
 
 	for(int i=0; i<(signed)length(); i++)
@@ -866,8 +881,17 @@ CString::htmlspecialchars()
 {
 	if (!length()) return;
 	asciiunprintablechars();
+	escape_html();
+}
+
+// Only the escaping: accented and Korean text comes through unchanged.
+void
+CString::escape_html()
+{
+	if (!length()) return;
 
 	static char Buffer[1024*512];
+	limit_length((sizeof(Buffer) - 1) / 6);
 
 	int
 		Count = 0;
@@ -926,6 +950,7 @@ CString::htmlentities()
 	if (!length()) return;
 
 	static char Buffer[1024*512];
+	limit_length((sizeof(Buffer) - 1) / 1);
 
 	int
 		Index = 0;
@@ -968,6 +993,7 @@ CString::nl2br()
 	if (!length()) return;
 
 	static char Buffer[1024*512];
+	limit_length((sizeof(Buffer) - 1) / 4);
 
 	int
 		Count = 0;
@@ -1066,6 +1092,15 @@ CString& htmlspecialchars(const char* aString)
 	return Buffer;
 }
 
+CString& escape_html(const char* aString)
+{
+	static CString
+		Buffer;
+	Buffer = aString;
+	Buffer.escape_html();
+	return Buffer;
+}
+
 CString& htmlentities(const char* aString)
 {
 	static CString
@@ -1129,7 +1164,10 @@ CString::unescape()
 
 	for(i=0, j=0; Str[j]; i++, j++)
 	{
-		if ((Str[i] = Str[j]) == '%')
+		// A '%' without two hex digits after it stays as typed: skipping ahead
+		// would step over the end of the string.
+		if ((Str[i] = Str[j]) == '%' && isxdigit((unsigned char)Str[j+1])
+				&& isxdigit((unsigned char)Str[j+2]))
 		{
 			Str[i] = hex2dec(Str+j+1);
 			j += 2;
@@ -1173,6 +1211,7 @@ CString::urlencode()
 	char Buffer[1024*512];
 
 	if (!mData) return;
+	limit_length((sizeof(Buffer) - 1) / 3);
 
 	char *Src = mData;
 	char *Dest = Buffer;

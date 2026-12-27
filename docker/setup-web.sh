@@ -21,6 +21,22 @@ if [ -f "$TARBALL" ]; then
     find "$WWW" -type d -name CVS -prune -exec rm -rf {} + 2>/dev/null || true
 fi
 
+# 1a1) Prune everything that is not a static page or picture. The tarball also
+#      carries server-side software from 2001-2005 (phpMyAdmin, a bug tracker,
+#      a forum, admin scripts) with its config files, sources and database
+#      dumps. None of it is used, and it must never be reachable. The web root
+#      outlives a container restart, so this also cleans up earlier boots.
+#      Allowlist by extension: anything unexpected is removed, not served.
+for d in Ad CouncilForum tracker include news archspace/admin; do
+    rm -rf "${WWW:?}/$d"
+done
+find "$WWW" -path "$WWW/auth" -prune -o -type f \
+    ! -iname '*.html' ! -iname '*.htm' ! -iname '*.css' ! -iname '*.js' \
+    ! -iname '*.gif' ! -iname '*.jpg' ! -iname '*.jpeg' ! -iname '*.png' \
+    ! -iname '*.ico' -exec rm -f {} +
+find "$WWW" -type f -name '.*' -exec rm -f {} +
+echo "[web] pruned legacy server-side files from the web root"
+
 # 1a2) Planet thumbnails. The engine emits /image/as_game/planets/<Type>_<Size>.gif
 #      on the domestic / planet-management pages, but the original www tier never
 #      shipped that directory -- the icons only exist under www-new. Overlay just
@@ -235,7 +251,8 @@ fi
 if [ -d "$AUTH_SRC" ]; then
     echo "[web] installing auth service at /auth/"
     mkdir -p "$WWW/auth"
-    cp -f "$AUTH_SRC"/*.php "$AUTH_SRC"/*.md "$WWW/auth/" 2>/dev/null || true
+    rm -f "$WWW/auth"/*.md
+    cp -f "$AUTH_SRC"/*.php "$WWW/auth/" 2>/dev/null || true
 fi
 
 # 3) Repoint the legacy login/register pages at the modern auth service.

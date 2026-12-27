@@ -287,6 +287,7 @@ remove_comma(const char *aNumberString)
 		if (!(*aNumberString >= '0' && (*aNumberString) <= '9' ||
 			*aNumberString == '.' ||
 			*aNumberString == '-')) continue;
+		if (Index >= (int)sizeof(Buffer) - 1) break;
 
 		Buffer[Index++] = *aNumberString;
 	}

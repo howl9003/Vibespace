@@ -21,9 +21,12 @@ CPageShipDesign2::handler( CPlayer *aPlayer)
 		return output("fleet/ship_design_error.html");
 	}
 	aPlayer->set_component_list();
+	CString
+		ClassNameHTML = ClassName;
+	ClassNameHTML.escape_html();
 	ITEM("NAME",
 			(char *)format("%s<INPUT TYPE=hidden NAME=CLASS_NAME VALUE=\"%s\">",
-					ClassName, ClassName));
+					(char *)ClassNameHTML, (char *)ClassNameHTML));
 
 	QUERY("SHIP_SIZE", ShipSizeString);
 	int

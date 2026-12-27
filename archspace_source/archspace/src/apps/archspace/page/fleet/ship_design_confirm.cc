@@ -32,6 +32,7 @@ CPageShipDesignConfirm::handler( CPlayer *aPlayer)
 		return output("fleet/ship_design_error.html");
 	}
 
+	ClassName.escape_html();
 	ITEM("NAME",
 			format("%s<INPUT TYPE=hidden NAME=CLASS_NAME VALUE=\"%s\">",
 					(char*)ClassName, (char*)ClassName));

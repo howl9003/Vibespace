@@ -134,6 +134,8 @@ class CPageGame: public CPageCommon
 		int get_game_id();
 		CPlayer* get_player();
 
+		// Asked before handler(); a page that is not for everyone overrides it.
+		virtual bool is_allowed(CPlayer *) { return true; }
 		virtual bool handler(CPlayer *aPlayer) = 0;
 };
 
@@ -3376,6 +3378,7 @@ class CPageAdminLink: public CPageHeadTitle
 
 	protected:
 		virtual bool get_conversion();
+		virtual bool is_allowed(CPlayer *aPlayer);
 };
 
 class CPageAdmin: public CPageAdminLink

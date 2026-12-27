@@ -43,7 +43,7 @@ CPageNotFound::handle(CConnection &aConnection)
     OutputPage+="    <TD ALIGN=\"center\">&nbsp;</TD>\n";
     OutputPage+="  </TR>\n";
     OutputPage+="  <TR> \n";
-    OutputPage.format("    <TD ALIGN=\"center\" CLASS=\"maintext\">%s does not exist</TD>\n",aConnection.get_uri());
+    OutputPage.format("    <TD ALIGN=\"center\" CLASS=\"maintext\">%s does not exist</TD>\n",(char *)escape_html(aConnection.get_uri()));
     OutputPage+="  </TR>\n";
     OutputPage+="  <TR> \n";
     OutputPage+="    <TD ALIGN=\"center\">&nbsp;</TD>\n";
