@@ -34,7 +34,7 @@ CPagePlanetDestroyConfirm::handler(CPlayer *aPlayer)
 		}
 		else
 		{
-			ITEM("PLANET_ID", GETTEXT(PlanetIDString));
+			ITEM("PLANET_ID", (char *)escape_html(PlanetIDString));
 			ITEM("CONFIRM_MESSAGE",
 				(char *)format(GETTEXT("If you destroy this planet you will not be able to recover it. Are you sure you want to destroy planet %1$s?"), dec2unit(PlanetID)));
 			ITEM("REMOVE", GETTEXT("1"));

@@ -4,7 +4,14 @@
 set -e
 
 DB_NAME="${DB_NAME:-Archspace}"
-DB_PASS="${DB_PASS:-comconq1}"
+# The game and the web tier use their own database account with a random password
+# made on this host. It is stored beside the database, never in the repository.
+DB_USER=archspace
+DB_PASS_FILE=/var/lib/mysql/.archspace_db_pass
+# Volumes created before that change still have a root password: the one given in
+# DB_PASS, or the published default. It is only used to get in once and retire it.
+OLD_ROOT_PASS="${DB_PASS:-}"
+LEGACY_ROOT_PASS=comconq1
 SRC="${ARCHSPACE_SRC:-/build/archspace}"
 
 log(){ echo "[entrypoint] $*"; }
@@ -31,15 +38,18 @@ fi
 log "starting MariaDB"
 mariadbd --user=mysql >/var/log/archspace_mariadb.log 2>&1 &
 MARIADB_PID=$!
-for i in $(seq 1 30); do
-    mariadb -uroot -e "SELECT 1" >/dev/null 2>&1 && break
-    mariadb -uroot -p"$DB_PASS" -e "SELECT 1" >/dev/null 2>&1 && break
-    sleep 1
-done
+root_login() {
+    for p in "" "$OLD_ROOT_PASS" "$LEGACY_ROOT_PASS"; do
+        export MYSQL_PWD="$p"
+        mariadb -uroot -e "SELECT 1" >/dev/null 2>&1 && return 0
+    done
+    return 1
+}
+for i in $(seq 1 30); do root_login && break; sleep 1; done
+root_login || { log "ERROR: cannot log in to MariaDB as root"; exit 1; }
+M="mariadb -uroot"
 
 # --- 2. DB init (first boot only) ------------------------------------------
-# Pick a working admin invocation (password may already be set on a reused volume)
-if mariadb -uroot -e "SELECT 1" >/dev/null 2>&1; then M="mariadb -uroot"; else M="mariadb -uroot -p$DB_PASS"; fi
 
 if [ "$FIRST_BOOT" = "1" ] || ! $M -e "USE $DB_NAME" 2>/dev/null; then
     log "creating database + loading schema"
@@ -47,11 +57,33 @@ if [ "$FIRST_BOOT" = "1" ] || ! $M -e "USE $DB_NAME" 2>/dev/null; then
     $M "$DB_NAME" < "$SRC/src/apps/archspace/DB/all.sql"
     # modern auth tables (new accounts/sessions store; replaces legacy portal)
     [ -f /build/web/auth/schema.sql ] && $M "$DB_NAME" < /build/web/auth/schema.sql || true
-    log "setting root password"
-    $M -e "ALTER USER 'root'@'localhost' IDENTIFIED BY '$DB_PASS'; FLUSH PRIVILEGES;"
 fi
+
+# --- 2a. database accounts (idempotent, every boot) -------------------------
+# root: only the container's own root user, over the local socket, no password.
+# archspace: this one database only.
+if [ "$(wc -c 2>/dev/null < "$DB_PASS_FILE")" != 48 ]; then
+    log "creating a random database password"
+    ( umask 077; od -An -N24 -tx1 /dev/urandom | tr -d ' \n' > "$DB_PASS_FILE" )
+fi
+DB_PASS="$(cat "$DB_PASS_FILE")"
+{
+    for h in localhost 127.0.0.1; do
+        echo "CREATE USER IF NOT EXISTS '$DB_USER'@'$h' IDENTIFIED BY '$DB_PASS';"
+        echo "ALTER USER '$DB_USER'@'$h' IDENTIFIED BY '$DB_PASS';"
+        echo "GRANT ALL PRIVILEGES ON \`$DB_NAME\`.* TO '$DB_USER'@'$h';"
+    done
+    # Accounts mariadb-install-db makes: anonymous users and extra roots.
+    $M -N -B -e "SELECT CONCAT('DROP USER IF EXISTS ', QUOTE(User), '@', QUOTE(Host), ';')
+                 FROM mysql.user WHERE User='' OR (User='root' AND Host<>'localhost');"
+    echo "ALTER USER 'root'@'localhost' IDENTIFIED VIA unix_socket;"
+    echo "FLUSH PRIVILEGES;"
+} | $M || { log "ERROR: could not set up the database accounts"; exit 1; }
+unset MYSQL_PWD
+export DB_USER DB_PASS DB_NAME
+
 # ensure non-strict mode for the live connection too
-mariadb -uroot -p"$DB_PASS" -e "SET GLOBAL sql_mode='NO_ENGINE_SUBSTITUTION';" 2>/dev/null || true
+$M -e "SET GLOBAL sql_mode='NO_ENGINE_SUBSTITUTION';" 2>/dev/null || true
 
 # --- 2b. lightweight schema migrations (idempotent, every boot) ------------
 # Existing DBs don't re-run all.sql, so widen columns here. Guarded by the
@@ -134,8 +166,8 @@ if [ -n "$PHP_POOL" ]; then
     grep -q '^security.limit_extensions' "$PHP_POOL" || echo 'security.limit_extensions = .php .phtml' >> "$PHP_POOL"
 fi
 mkdir -p /run/php
-export DB_HOST="${DB_HOST:-127.0.0.1}" DB_USER="${DB_USER:-root}" \
-       DB_PASS="${DB_PASS:-comconq1}" DB_NAME="${DB_NAME:-Archspace}" \
+export DB_HOST="${DB_HOST:-127.0.0.1}" DB_USER \
+       DB_PASS DB_NAME="${DB_NAME:-Archspace}" \
        SMTP_HOST="${SMTP_HOST:-}" SMTP_PORT="${SMTP_PORT:-}" \
        SMTP_USER="${SMTP_USER:-}" SMTP_PASS="${SMTP_PASS:-}" SMTP_FROM="${SMTP_FROM:-}"
 [ -n "$PHP_FPM_BIN" ] && { log "starting php-fpm"; "$PHP_FPM_BIN" -D 2>/dev/null || true; }
@@ -144,8 +176,13 @@ export DB_HOST="${DB_HOST:-127.0.0.1}" DB_USER="${DB_USER:-root}" \
 if command -v fcgiwrap >/dev/null 2>&1 && [ -x /usr/local/bin/as-cgi ]; then
     log "starting fcgiwrap (as-cgi adapter)"
     rm -f /run/fcgiwrap.sock
-    fcgiwrap -s unix:/run/fcgiwrap.sock >/var/log/archspace/fcgiwrap.log 2>&1 &
-    sleep 1; chmod 666 /run/fcgiwrap.sock 2>/dev/null || true
+    # Unprivileged, and only nginx's own user may connect.
+    install -d -o www-data -g www-data -m 0750 /run/fcgiwrap
+    rm -f /run/fcgiwrap/fcgiwrap.sock
+    setpriv --reuid=www-data --regid=www-data --clear-groups --no-new-privs \
+        env -u DB_USER -u DB_PASS -u SMTP_USER -u SMTP_PASS \
+        fcgiwrap -s unix:/run/fcgiwrap/fcgiwrap.sock >/var/log/archspace/fcgiwrap.log 2>&1 &
+    sleep 1
 fi
 
 log "starting nginx"
@@ -154,7 +191,22 @@ nginx 2>/dev/null || nginx -g 'daemon on;' 2>/dev/null || true
 # --- 5. game server ---------------------------------------------------------
 log "starting Archspace game server (listens on 12350, localhost)"
 trap 'kill -TERM "$GAME_PID" "$MARIADB_PID" 2>/dev/null; wait' TERM INT
-/usr/sbin/archspace &
+# The engine parses untrusted input, so it does not run as root. Existing volumes
+# were written by root: hand them over once (the top directory is changed last,
+# so an interrupted run is repeated).
+id archspace >/dev/null 2>&1 || useradd --uid 1500 --user-group --no-create-home --shell /usr/sbin/nologin archspace
+for d in /var/archspace /var/log/archspace /var/www/localhost/htdocs/encyclopedia; do
+    if [ "$(stat -c %U "$d")" != archspace ]; then
+        log "giving $d to the archspace user"
+        find "$d" -mindepth 1 ! -user archspace -exec chown -h archspace:archspace {} +
+        chown archspace:archspace "$d"
+    fi
+done
+# setup-web/setup-runtime write a few files here as root on every boot
+find /var/archspace /var/www/localhost/htdocs/encyclopedia -user root -exec chown -h archspace:archspace {} +
+chown root:archspace /etc/archspace/archspace.config && chmod 640 /etc/archspace/archspace.config
+setpriv --reuid=archspace --regid=archspace --init-groups --no-new-privs \
+    env -u DB_USER -u DB_PASS -u SMTP_USER -u SMTP_PASS /usr/sbin/archspace &
 GAME_PID=$!
 
 # wait for the game to listen, then report

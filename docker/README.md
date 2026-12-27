@@ -66,7 +66,7 @@ include path, and `-lmariadb`.
 
 | Env | Default | Purpose |
 |---|---|---|
-| `DB_PASS` | `comconq1` | internal MariaDB root password |
+| `DB_PASS` | generated | set by the entrypoint; random per host, stored in the database volume |
 | `TZ` | `UTC` | turn-tick / cron timing |
 | `SMTP_HOST` … | unset | password-reset email; **unset → reset links are logged** |
 

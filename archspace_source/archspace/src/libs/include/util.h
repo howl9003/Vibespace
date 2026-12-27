@@ -431,12 +431,14 @@ class CString
 
 		void resize();
 
+		void limit_length(size_t aMax);
 		void add_slashes();
 		void mark_forward_slashes();
 		void strip_slashes();
 		void strip_all_slashes();
 		void asciiunprintablechars();
 		void htmlspecialchars();
+		void escape_html();
 		void htmlentities();
 		void nl2br();
 
@@ -560,6 +562,7 @@ CString& nl2br(CString& aString);
 CString& add_slashes(const char* aString);
 CString& strip_slashes(const char* aString);
 CString& htmlspecialchars(const char* aString);
+CString& escape_html(const char* aString);
 CString& htmlentities(const char* aString);
 CString& nl2br(const char* aString);
 

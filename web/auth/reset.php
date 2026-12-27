@@ -67,6 +67,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $stmt->execute();
             $stmt->close();
 
+            // A reset is how someone locks an intruder out: end every session.
+            $stmt = $db->prepare('DELETE FROM sessions WHERE account_id = ?');
+            $stmt->bind_param('i', $account['id']);
+            $stmt->execute();
+            $stmt->close();
+
             header('Location: /auth/login.php', true, 303);
             exit;
         }

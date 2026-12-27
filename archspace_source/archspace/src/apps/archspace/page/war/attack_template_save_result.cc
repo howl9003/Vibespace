@@ -192,7 +192,7 @@ CPageAttackTemplateSaveResult::handler(CPlayer *aPlayer)
 
 	ITEM("RESULT_MESSAGE",
 			(char *)format(GETTEXT("Attack template \"%1$s\" has been saved."),
-							(char *)PlanNameString));
+							(char *)escape_html(PlanNameString)));
 
 	return output("war/attack_template_save_result.html");
 }

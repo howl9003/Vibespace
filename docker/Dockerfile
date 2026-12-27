@@ -60,7 +60,7 @@ RUN printf '[mariadbd]\nsql_mode = NO_ENGINE_SUBSTITUTION\nbind-address = 127.0.
         > /etc/mysql/mariadb.conf.d/99-archspace.cnf
 
 ENV ARCHSPACE_SRC=/build/archspace \
-    DB_HOST=127.0.0.1 DB_USER=root DB_PASS=comconq1 DB_NAME=Archspace
+    DB_HOST=127.0.0.1 DB_NAME=Archspace
 
 EXPOSE 80
 VOLUME ["/var/lib/mysql", "/var/archspace/data", "/var/log/archspace"]

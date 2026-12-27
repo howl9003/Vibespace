@@ -112,5 +112,11 @@ CPageGame::handle(CConnection &aConnection)
 		return output("ending_score.html");
 	}
 
+	if (!is_allowed(Player))
+	{
+		message_page(GETTEXT("This access is forbidden."));
+		return true;
+	}
+
 	return handler(Player);
 }

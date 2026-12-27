@@ -18,6 +18,8 @@ services:
       dockerfile: docker/Dockerfile
     image: archspace:${COMPOSE_PROJECT_NAME:-latest}
     restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
     ports:
       # web UI. Plain HTTP: set WEB_PORT=80 for a bare http://host. Behind the
       # https profile, bind to localhost (WEB_BIND=127.0.0.1) so only Caddy
@@ -25,7 +27,6 @@ services:
       - "${WEB_BIND:-0.0.0.0}:${WEB_PORT:-8080}:80"
     environment:
       TZ: UTC
-      DB_PASS: comconq1     # internal DB password (not publicly exposed)
       # Per-host tuning from docker/deploy/.deploy.env (see docker/deploy-nuc.md).
       # Empty = defaults: turn length from etc/archspace.config, no delay.
       SECOND_PER_TURN: ${SECOND_PER_TURN:-}   # turn length in seconds

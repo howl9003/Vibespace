@@ -23,9 +23,13 @@ CPageShowEvent::handler(CPlayer *aPlayer)
 
 	CEventInstance
 		*Event = NULL;
+	const char
+		*EventTypeName = "Player";
 	if( strcasecmp( EventType, "Galactic" ) == 0 ){
+		EventTypeName = "Galactic";
 		Event = GALACTIC_EVENT_LIST->get_by_id(EventID);
 	} else if( strcasecmp( EventType, "Cluster" ) == 0 ){
+		EventTypeName = "Cluster";
 		CCluster
 			*Cluster = UNIVERSE->get_by_id(aPlayer->get_home_cluster_id());
 		if( Cluster ) Event = Cluster->get_event_list()->get_by_id(EventID);
@@ -65,12 +69,12 @@ CPageShowEvent::handler(CPlayer *aPlayer)
 	{
 		if(Event->is_answered() == false)
 		{
-			Message.format("<A HREF=\"answer_event.as?EVENT_ID=%s&EVENT_TYPE=%s&EVENT_ANSWER=yes\"><IMG SRC=%s/image/as_game/bu_accept.gif BORDER = 0></A>\n<A HREF=\"answer_event.as?EVENT_ID=%s&EVENT_TYPE=%s&EVENT_ANSWER=no\"><IMG SRC=%s/image/as_game/bu_decline.gif BORDER=0></A>\n",
-							EventIDStr,
-							EventType,
+			Message.format("<A HREF=\"answer_event.as?EVENT_ID=%d&EVENT_TYPE=%s&EVENT_ANSWER=yes\"><IMG SRC=%s/image/as_game/bu_accept.gif BORDER = 0></A>\n<A HREF=\"answer_event.as?EVENT_ID=%d&EVENT_TYPE=%s&EVENT_ANSWER=no\"><IMG SRC=%s/image/as_game/bu_decline.gif BORDER=0></A>\n",
+							EventID,
+							EventTypeName,
 							(char *)CGame::mImageServerURL,
-							EventIDStr,
-							EventType,
+							EventID,
+							EventTypeName,
 							(char *)CGame::mImageServerURL);
 		}
 	}

@@ -200,8 +200,10 @@ Single MariaDB instance, DB `Archspace`, non-strict `sql_mode`
 - `archspace_source/archspace/src/apps/archspace/DB/all.sql` — the game.
 - `web/auth/schema.sql` — `accounts` + `sessions` (modern auth).
 
-Credentials come from env (`DB_HOST/DB_USER/DB_PASS/DB_NAME`), defaulting to the
-original `root` / `comconq1` **inside the container network only** (not exposed).
+The game and the web tier share one database account, `archspace`, limited to that
+database. The entrypoint generates its password on each host's first start and
+keeps it in the database volume. MariaDB `root` has no password and is reachable
+only by the container's own root user (`docker compose exec archspace mariadb`).
 
 ---
 

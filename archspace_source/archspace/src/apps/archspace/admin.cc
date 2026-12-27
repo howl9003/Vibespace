@@ -1191,28 +1191,24 @@ CAdminTool::accuse_message(CCouncilMessage *aMessage)
 bool
 CAdminTool::accuse_message(CAdmission *aAdmission)
 {
-	CString
-		Mail;
-	Mail.format("MAIL FROM: %s\n", (char *)mAccuseMailName);
-	Mail.format("RCPT TO: %s\n", (char *)mCSMailAddress);
-	Mail += "DATA\n";
-	Mail.format("Subject: %s\n", GETTEXT("Accused Admission Request"));
-	Mail.format("From: %s\n", (char *)mAccuseMailName);
-	Mail.format("To: %s\n", (char *)mCSMailAddress);
+	// Same GM-visible log as the other two overloads. The original piped the
+	// player's text through a shell to sendmail.
+	CString AccuseFileName;
+	AccuseFileName.format("%s/log_accuse", (char *)mDataFileDirectory);
+	FILE *AccuseFile = fopen((char *)AccuseFileName, "a");
+	if (AccuseFile != NULL)
+	{
+		time_t Time = time(0);
+		char *TimeString = (char *)asctime(localtime(&Time));
+		*(TimeString + strlen(TimeString) - 1) = '\0';
+		fprintf(AccuseFile, "%s :: ACCUSE admission player:%d council:%d :: %s\n",
+				TimeString,
+				aAdmission->get_player() ? aAdmission->get_player()->get_game_id() : -1,
+				aAdmission->get_council() ? aAdmission->get_council()->get_id() : -1,
+				(char *)aAdmission->get_content());
+		fclose(AccuseFile);
+	}
 
-	CString
-		DottedContent;
-	add_dot_for_sendmail(aAdmission->get_content(), &DottedContent);
-
-	Mail.format("%s\n", (char *)DottedContent);
-	Mail += ".\n";
-
-	CString
-		Command;
-	Command.format("echo \"%s\" | /usr/sbin/sendmail -bs", (char *)Mail);
-
-	system((char *)Command);
-//
 	return true;
 }
 
